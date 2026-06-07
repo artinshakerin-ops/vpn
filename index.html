@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>پنل مدیریت VPN</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0f14;--bg2:#131620;--bg3:#1a1e2a;--bg4:#222736;
+  --border:#2a3045;--border2:#3a4460;
+  --text:#e8ecf4;--text2:#8a94b0;--text3:#5a6480;
+  --accent:#4f8ef7;--accent2:#3a72d8;
+  --green:#2ecc8e;--green2:#1a9963;
+  --red:#e05568;--red2:#b33a4a;
+  --yellow:#f0a732;--yellow2:#c07820;
+  --purple:#a855f7;--purple2:#7c3aed;
+  --radius:10px;--radius2:16px;
+}
+body{font-family:'Vazirmatn',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px}
+a{color:inherit;text-decoration:none}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:4px}
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:220px;background:var(--bg2);border-left:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+.logo{padding:24px 20px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--accent),var(--purple));border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-icon svg{width:20px;height:20px;fill:white}
+.logo-text{font-size:15px;font-weight:600}
+.logo-text span{color:var(--accent)}
+.nav{padding:12px 10px;flex:1}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius);cursor:pointer;color:var(--text2);margin-bottom:2px;transition:all .15s;font-size:13px;border:none;background:none;width:100%;text-align:right;font-family:'Vazirmatn',sans-serif}
+.nav-item svg{width:17px;height:17px;flex-shrink:0;opacity:.7}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:rgba(79,142,247,.15);color:var(--accent)}
+.nav-item.active svg{opacity:1}
+.sidebar-footer{padding:14px;border-top:1px solid var(--border)}
+.sidebar-footer .ver{font-size:11px;color:var(--text3);text-align:center}
+.topbar{padding:20px 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:var(--bg2);position:sticky;top:0;z-index:10}
+.page-title{font-size:18px;font-weight:600}
+.topbar-right{display:flex;gap:10px;align-items:center}
+.server-badge{display:flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--border);padding:6px 12px;border-radius:20px;font-size:12px;color:var(--text2)}
+.server-badge .dot{width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.content{padding:24px 28px;flex:1}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px}
+.stat{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:18px 20px;position:relative;overflow:hidden}
+.stat::after{content:'';position:absolute;top:-20px;left:-20px;width:80px;height:80px;border-radius:50%;opacity:.06}
+.stat.blue::after{background:var(--accent)}
+.stat.green::after{background:var(--green)}
+.stat.yellow::after{background:var(--yellow)}
+.stat.red::after{background:var(--red)}
+.stat-label{font-size:12px;color:var(--text3);margin-bottom:6px}
+.stat-val{font-size:28px;font-weight:600;line-height:1}
+.stat.blue .stat-val{color:var(--accent)}
+.stat.green .stat-val{color:var(--green)}
+.stat.yellow .stat-val{color:var(--yellow)}
+.stat.red .stat-val{color:var(--red)}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+.section-title{font-size:15px;font-weight:600}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;font-size:13px;border-radius:var(--radius);cursor:pointer;border:none;font-family:'Vazirmatn',sans-serif;font-weight:500;transition:all .15s}
+.btn svg{width:15px;height:15px;flex-shrink:0}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent2)}
+.btn-green{background:rgba(46,204,142,.15);color:var(--green);border:1px solid rgba(46,204,142,.3)}
+.btn-green:hover{background:rgba(46,204,142,.25)}
+.btn-red{background:rgba(224,85,104,.15);color:var(--red);border:1px solid rgba(224,85,104,.3)}
+.btn-red:hover{background:rgba(224,85,104,.25)}
+.btn-ghost{background:var(--bg3);color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--bg4);color:var(--text)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-sm svg{width:13px;height:13px}
+.btn-purple{background:rgba(168,85,247,.15);color:var(--purple);border:1px solid rgba(168,85,247,.3)}
+.btn-purple:hover{background:rgba(168,85,247,.25)}
+.security-alert{background:rgba(224,85,104,.1);border:1px solid var(--red);border-radius:var(--radius);padding:12px 16px;margin-bottom:20px;font-size:13px;color:var(--text2);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.security-alert svg{flex-shrink:0}
+.security-alert strong{color:var(--red)}
+.table-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:700px}
+thead th{padding:11px 16px;text-align:right;font-size:12px;color:var(--text3);font-weight:500;border-bottom:1px solid var(--border);white-space:nowrap;background:var(--bg3)}
+tbody tr{transition:background .1s}
+tbody tr:hover td{background:rgba(255,255,255,.02)}
+tbody td{padding:13px 16px;border-bottom:1px solid var(--border);vertical-align:middle;font-size:13px}
+tbody tr:last-child td{border-bottom:none}
+.td-actions{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:3px 9px;border-radius:20px;font-weight:500}
+.badge-green{background:rgba(46,204,142,.15);color:var(--green)}
+.badge-red{background:rgba(224,85,104,.15);color:var(--red)}
+.badge-yellow{background:rgba(240,167,50,.15);color:var(--yellow)}
+.badge-purple{background:rgba(168,85,247,.15);color:var(--purple)}
+.badge .bdot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.proto{font-size:11px;padding:2px 8px;border-radius:5px;background:var(--bg4);color:var(--text2);font-family:monospace;border:1px solid var(--border)}
+.mono-link{font-family:monospace;font-size:11px;color:var(--accent);direction:ltr;text-align:left;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;cursor:pointer}
+.mono-link:hover{color:var(--green);text-decoration:underline}
+.prog-wrap{display:flex;align-items:center;gap:8px;min-width:120px}
+.prog-bar{flex:1;height:4px;background:var(--bg4);border-radius:4px;overflow:hidden}
+.prog-fill{height:4px;border-radius:4px;transition:width .3s}
+.prog-text{font-size:11px;color:var(--text3);white-space:nowrap;min-width:52px;text-align:left}
+.form-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:24px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group label{font-size:12px;color:var(--text2)}
+.form-group input,.form-group select,.form-group textarea{
+  background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);
+  padding:9px 12px;color:var(--text);font-family:'Vazirmatn',sans-serif;font-size:13px;
+  outline:none;transition:border .15s;width:100%
+}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--accent)}
+.form-group textarea{resize:none;height:80px;direction:ltr;font-family:monospace;font-size:11px}
+.input-group{display:flex;gap:6px}
+.input-group input{flex:1}
+.input-group select{width:90px}
+.form-actions{display:flex;gap:10px;margin-top:4px;flex-wrap:wrap}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:100;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius2);padding:24px;width:600px;max-width:95vw;max-height:90vh;overflow-y:auto}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-title{font-size:16px;font-weight:600}
+.close-btn{background:var(--bg3);border:1px solid var(--border);color:var(--text2);width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.close-btn svg{width:14px;height:14px}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:20px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--bg3);border:1px solid var(--border);color:var(--text);padding:10px 20px;border-radius:var(--radius);font-size:13px;opacity:0;pointer-events:none;transition:all .25s;z-index:999;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.success{border-color:rgba(46,204,142,.4);color:var(--green)}
+.toast.error{border-color:rgba(224,85,104,.4);color:var(--red)}
+.qr-box{display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px 0}
+.qr-link{font-family:monospace;font-size:11px;color:var(--text2);direction:ltr;text-align:center;word-break:break-all;padding:10px;background:var(--bg3);border-radius:8px;border:1px solid var(--border);width:100%}
+.copy-all-btn{background:linear-gradient(135deg,var(--purple),var(--accent));color:white;border:none}
+.copy-all-btn:hover{opacity:0.9}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="sidebar">
+    <div class="logo">
+      <div class="logo-icon"><svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V5L12 1z"/></svg></div>
+      <div class="logo-text">VPN<span>Panel</span></div>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active" onclick="goto('dashboard')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>داشبورد</button>
+      <button class="nav-item" onclick="goto('configs')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>کانفیگ‌ها</button>
+      <button class="nav-item" onclick="goto('create')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>کانفیگ جدید</button>
+      <button class="nav-item" onclick="goto('crack')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/><circle cx="12" cy="12" r="3"/></svg>کانفیگ کرک</button>
+    </nav>
+    <div class="sidebar-footer"><div class="ver">v5.1 — امن</div></div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title" id="pageTitle">داشبورد</div>
+      <div class="topbar-right">
+        <div class="server-badge"><div class="dot"></div> سرور آنلاین</div>
+        <button class="btn btn-primary" onclick="goto('create')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>کانفیگ جدید</button>
+      </div>
+    </div>
+
+    <div class="content">
+      <!-- هشدار امنیتی -->
+      <div class="security-alert">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7v7c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V7l-10-5z"/><path d="M12 8v4M12 16h.01"/></svg>
+        <div><strong>⚠️ نکته امنیتی:</strong> این پنل کاملاً روی مرورگر شما اجرا می‌شود. اطلاعات سرور و UUID فقط در مرورگر شما ذخیره می‌شوند. هرگز این فایل را با کسی به اشتراک نگذارید.</div>
+      </div>
+
+      <div id="page-dashboard">
+        <div class="stats">
+          <div class="stat blue"><div class="stat-label">کل کانفیگ‌ها</div><div class="stat-val" id="s-total">0</div></div>
+          <div class="stat green"><div class="stat-label">فعال</div><div class="stat-val" id="s-active">0</div></div>
+          <div class="stat yellow"><div class="stat-label">رو به اتمام</div><div class="stat-val" id="s-warn">0</div></div>
+          <div class="stat red"><div class="stat-label">منقضی</div><div class="stat-val" id="s-exp">0</div></div>
+        </div>
+        <div class="section-header"><div class="section-title">آخرین کانفیگ‌ها</div><button class="btn btn-ghost btn-sm" onclick="goto('configs')">مشاهده همه</button></div>
+        <div class="table-wrap">
+          <table><thead><tr><th>نام</th><th>پروتکل</th><th>حجم</th><th>انقضا</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="dashTable"></tbody></table>
+        </div>
+      </div>
+
+      <div id="page-configs" style="display:none">
+        <div class="section-header">
+          <div class="section-title">کانفیگ‌های دائمی</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input type="text" id="searchInput" placeholder="جستجو..." oninput="renderAll()" style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:7px 12px;color:var(--text);font-family:'Vazirmatn',sans-serif;font-size:13px;width:180px;outline:none">
+            <button class="btn btn-primary" onclick="goto('create')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>جدید</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          </table><thead><tr><th>نام</th><th>پروتکل</th><th>لینک کانفیگ</th><th>حجم مصرفی</th><th>انقضا</th><th>وضعیت</th><th>عملیات</th></tr></thead><tbody id="configTable"></tbody></table>
+        </div>
+      </div>
+
+      <div id="page-create" style="display:none">
+        <div class="section-header"><div class="section-title">ایجاد کانفیگ دائمی جدید</div></div>
+        <div class="form-card">
+          <div class="form-grid">
+            <div class="form-group"><label>نام کانفیگ *</label><input type="text" id="cName" placeholder="مثال: کاربر_امیر"></div>
+            <div class="form-group"><label>پروتکل</label><select id="cProto"><option value="vless">VLess</option><option value="vmess">VMess</option><option value="trojan">Trojan</option></select></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group"><label>آدرس سرور *</label><input type="text" id="cHost" placeholder="مثال: example.com یا 1.2.3.4"></div>
+            <div class="form-group"><label>پورت *</label><input type="number" id="cPort" placeholder="مثال: 443"></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group"><label>حجم</label><div class="input-group"><input type="number" id="cVol" value="50" min="1"><select id="cVolUnit"><option value="GB">GB</option><option value="MB">MB</option></select></div></div>
+            <div class="form-group"><label>تاریخ انقضا</label><input type="date" id="cExpiry"></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group"><label>UUID / رمز *</label><input type="text" id="cUUID" placeholder="کلیک کنید تولید شود"></div>
+            <div class="form-group"><label>نام مستعار</label><input type="text" id="cRemark" placeholder="اختیاری"></div>
+          </div>
+          <div class="form-group" style="margin-bottom:18px">
+            <label>لینک کانفیگ (دستی - در صورت وارد کردن، تنظیمات بالا نادیده گرفته می‌شود)</label>
+            <textarea id="cLink" placeholder="vless://... یا vmess://..."></textarea>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" onclick="createConfig()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v14a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>ذخیره کانفیگ</button>
+            <button class="btn btn-ghost" onclick="genUUID()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>تولید UUID</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-crack" style="display:none">
+        <div class="section-header"><div class="section-title">کانفیگ کرک (یکبار مصرف - لحظه‌ای)</div></div>
+        <div class="form-card">
+          <div class="security-alert" style="margin-bottom:16px">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <div>اطلاعات سرور و UUID را خودتان وارد کنید - هیچ مقدار پیش‌فرضی در کد وجود ندارد</div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group"><label>تعداد کانفیگ کرک</label><input type="number" id="crackCount" value="50" min="1" max="500"></div>
+            <div class="form-group"><label>پروتکل</label><select id="crackProto"><option value="vless">VLess</option><option value="vmess">VMess</option><option value="trojan">Trojan</option></select></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group"><label>آدرس سرور *</label><input type="text" id="crackHost" placeholder="example.com یا IP"></div>
+            <div class="form-group"><label>پورت *</label><input type="number" id="crackPort" placeholder="مثال: 443"></div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group"><label>حجم هر کانفیگ</label><div class="input-group"><input type="number" id="crackVol" value="50" min="1"><select id="crackVolUnit"><option value="GB">GB</option><option value="MB">MB</option></select></div></div>
+            <div class="form-group"><label>تاریخ انقضا (اختیاری)</label><input type="date" id="crackExpiry"></div>
+          </div>
+          <div class="form-group"><label>پیشوند نام</label><input type="text" id="crackPrefix" placeholder="مثال: کاربر_" value="user_"></div>
+          <div class="form-actions">
+            <button class="btn btn-purple" onclick="generateCrackConfigs()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/><circle cx="12" cy="12" r="3"/></svg>
+              تولید کانفیگ کرک
+            </button>
+            <button class="btn btn-primary copy-all-btn" onclick="copyAllCrackLinks()" id="copyAllBtn" style="display:none">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              کپی همه لینک‌ها
+            </button>
+            <button class="btn btn-ghost" onclick="showCrackList()">نمایش لیست کرک‌ها</button>
+          </div>
+          <div id="crackResult" style="margin-top:16px;display:none;background:var(--bg3);border-radius:var(--radius);padding:16px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Modal -->
+<div class="overlay" id="editOverlay">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">ویرایش کانفیگ</div><div class="close-btn" onclick="closeModal('editOverlay')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></div></div>
+    <input type="hidden" id="editId">
+    <div class="form-grid"><div class="form-group"><label>نام</label><input type="text" id="eName"></div><div class="form-group"><label>پروتکل</label><select id="eProto"><option value="vless">VLess</option><option value="vmess">VMess</option><option value="trojan">Trojan</option></select></div></div>
+    <div class="form-grid"><div class="form-group"><label>آدرس سرور</label><input type="text" id="eHost"></div><div class="form-group"><label>پورت</label><input type="number" id="ePort"></div></div>
+    <div class="form-grid"><div class="form-group"><label>حجم کل (GB)</label><input type="number" id="eVol" step="0.1"></div><div class="form-group"><label>تاریخ انقضا</label><input type="date" id="eExpiry"></div></div>
+    <div class="form-group"><label>نام مستعار</label><input type="text" id="eRemark"></div>
+    <div class="form-group"><label>لینک دستی</label><textarea id="eLink" rows="3"></textarea></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('editOverlay')">انصراف</button><button class="btn btn-primary" onclick="saveEdit()">ذخیره</button></div>
+  </div>
+</div>
+
+<!-- Volume Modal -->
+<div class="overlay" id="volOverlay">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">افزودن حجم</div><div class="close-btn" onclick="closeModal('volOverlay')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></div></div>
+    <input type="hidden" id="volTargetId">
+    <div class="form-group"><label>مقدار حجم</label><div class="input-group"><input type="number" id="addVolAmt" value="10"><select id="addVolUnit"><option value="GB">GB</option><option value="MB">MB</option></select></div></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('volOverlay')">انصراف</button><button class="btn btn-green" onclick="doAddVol()">افزودن</button></div>
+  </div>
+</div>
+
+<!-- QR Modal -->
+<div class="overlay" id="qrOverlay">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">QR کد</div><div class="close-btn" onclick="closeModal('qrOverlay')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></div></div>
+    <div class="qr-box"><div id="qrCode"></div><div class="qr-link" id="qrLinkText"></div></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeModal('qrOverlay')">بستن</button><button class="btn btn-primary" onclick="copyQrLink()">کپی لینک</button></div>
+  </div>
+</div>
+
+<!-- Crack List Modal -->
+<div class="overlay" id="crackListOverlay">
+  <div class="modal" style="width:700px">
+    <div class="modal-header"><div class="modal-title">کانفیگ‌های کرک ساخته شده (لحظه‌ای)</div><div class="close-btn" onclick="closeModal('crackListOverlay')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg></div></div>
+    <div id="crackListContent" style="max-height:500px;overflow-y:auto"></div>
+    <div class="modal-footer">
+      <button class="btn btn-primary copy-all-btn" onclick="copyAllCrackLinksFromModal()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        کپی همه لینک‌ها
+      </button>
+      <button class="btn btn-ghost" onclick="closeModal('crackListOverlay')">بستن</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// کانفیگ‌های دائمی - در localStorage ذخیره می‌شوند (فقط در مرورگر شما)
+let permanentConfigs = JSON.parse(localStorage.getItem('vpn_permanent_configs') || '[]');
+
+// کانفیگ‌های کرک (یکبار مصرف) - فقط در حافظه موقت
+let crackConfigs = [];
+let crackTimeout = null;
+
+function resetCrackTimer(){
+  if(crackTimeout) clearTimeout(crackTimeout);
+  crackTimeout = setTimeout(()=>{
+    if(crackConfigs.length > 0){
+      crackConfigs = [];
+      document.getElementById('copyAllBtn').style.display = 'none';
+      showToast('⏰ کانفیگ‌های کرک منقضی شدند (مدت زمان 30 دقیقه)', 'error');
+    }
+  }, 30 * 60 * 1000);
+}
+
+function savePermanent(){localStorage.setItem('vpn_permanent_configs', JSON.stringify(permanentConfigs));}
+
+function getStatus(c){
+  const now=new Date(),exp=new Date(c.expiry);
+  if(exp<now)return 'expired';
+  if(c.used && c.vol && (c.used/c.vol>=0.9))return 'warning';
+  return 'active';
+}
+
+function statusBadge(s){
+  if(s==='active')return '<span class="badge badge-green"><span class="bdot"></span>فعال</span>';
+  if(s==='expired')return '<span class="badge badge-red"><span class="bdot"></span>منقضی</span>';
+  return '<span class="badge badge-yellow"><span class="bdot"></span>رو به اتمام</span>';
+}
+
+function getConfigLink(c){
+  if(c.customLink && c.customLink.trim() !== '') return c.customLink;
+  if(c.proto === 'vless'){
+    return `vless://${c.uuid}@${c.host}:${c.port}?security=none&encryption=none&type=ws#${encodeURIComponent(c.name)}`;
+  } else if(c.proto === 'vmess'){
+    const vmessObj = {v:"2",ps:c.name,add:c.host,port:c.port,id:c.uuid,aid:"0",net:"ws",type:"none",host:"",path:"/",tls:"none"};
+    return "vmess://" + btoa(JSON.stringify(vmessObj));
+  } else if(c.proto === 'trojan'){
+    return `trojan://${c.uuid}@${c.host}:${c.port}#${encodeURIComponent(c.name)}`;
+  }
+  return `# لینک قابل نمایش نیست`;
+}
+
+function progColor(pct){return pct>=90?'var(--red)':pct>=70?'var(--yellow)':'var(--accent)';}
+function genId(){return Date.now() + Math.random()*10000;}
+function genUUIDStr(){return'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return(c==='x'?r:(r&3|8)).toString(16);});}
+
+const pages=['dashboard','configs','create','crack'];
+const titles={dashboard:'داشبورد',configs:'کانفیگ‌ها',create:'کانفیگ جدید',crack:'کانفیگ کرک'};
+function goto(p){
+  pages.forEach(x=>{
+    const el=document.getElementById('page-'+x);
+    if(el)el.style.display=x===p?'block':'none';
+    const navBtns=document.querySelectorAll('.nav-item');
+    if(navBtns[pages.indexOf(x)])navBtns[pages.indexOf(x)].classList.toggle('active',x===p);
+  });
+  document.getElementById('pageTitle').textContent=titles[p];
+  if(p==='dashboard')renderDash();
+  if(p==='configs')renderAll();
+  if(p==='create'){
+    const d=new Date();d.setDate(d.getDate()+30);
+    if(!document.getElementById('cExpiry').value)document.getElementById('cExpiry').value=d.toISOString().split('T')[0];
+  }
+  if(p==='crack'){
+    const d=new Date();d.setDate(d.getDate()+1);
+    if(!document.getElementById('crackExpiry').value)document.getElementById('crackExpiry').value = d.toISOString().split('T')[0];
+  }
+}
+
+function renderDash(){
+  const all=permanentConfigs;
+  const active=all.filter(c=>getStatus(c)==='active').length;
+  const warn=all.filter(c=>getStatus(c)==='warning').length;
+  const exp=all.filter(c=>getStatus(c)==='expired').length;
+  document.getElementById('s-total').textContent=all.length;
+  document.getElementById('s-active').textContent=active;
+  document.getElementById('s-warn').textContent=warn;
+  document.getElementById('s-exp').textContent=exp;
+  const rows=all.slice(-5).reverse().map(c=>{
+    const used=c.used||0,vol=c.vol||0;
+    const pct=vol>0?Math.min(100,Math.round(used/vol*100)):0;
+    return`<tr>
+      <td><strong>${c.name}</strong>${c.remark?'<br><small style="color:var(--text3);font-size:11px">'+c.remark+'</small>':''}</td>
+      <td><span class="proto">${c.proto}</span></td>
+      <td><div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${progColor(pct)}"></div></div><span class="prog-text">${used}/${vol}${c.volUnit||'G'}</span></div></td>
+      <td style="font-size:12px">${c.expiry}</td>
+      <td>${statusBadge(getStatus(c))}</td>
+      <td><div class="td-actions"><button class="btn btn-ghost btn-sm" onclick="openEdit(${c.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button><button class="btn btn-red btn-sm" onclick="delConfig(${c.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg></button></div></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('dashTable').innerHTML=rows||'<tr><td colspan="6" style="text-align:center;padding:30px">هنوز کانفیگی ندارید<br><button class="btn btn-primary btn-sm" style="margin-top:12px" onclick="goto(\'create\')">ساخت جدید</button></td></tr>';
+}
+
+function renderAll(){
+  const q=document.getElementById('searchInput')?.value||'';
+  const list=permanentConfigs.filter(c=>!q||c.name.includes(q)||c.proto.includes(q));
+  const rows=list.map(c=>{
+    const used=c.used||0,vol=c.vol||0;
+    const pct=vol>0?Math.min(100,Math.round(used/vol*100)):0;
+    const link=getConfigLink(c);
+    return`<tr>
+      <td><strong>${c.name}</strong>${c.remark?'<br><small style="color:var(--text3);font-size:11px">'+c.remark+'</small>':''}</td>
+      <td><span class="proto">${c.proto}</span></td>
+      <td><span class="mono-link" onclick="copyToClip('${link.replace(/'/g,"\\'")}')">${link.length>60?link.substring(0,57)+'...':link}</span></td>
+      <td><div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${progColor(pct)}"></div></div><span class="prog-text">${used}/${vol}${c.volUnit||'G'}</span></div></td>
+      <td style="font-size:12px">${c.expiry}</td>
+      <td>${statusBadge(getStatus(c))}</td>
+      <td><div class="td-actions"><button class="btn btn-ghost btn-sm" onclick="openQR(${c.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></button><button class="btn btn-green btn-sm" onclick="openVolModal(${c.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4.03 3-9 3S3 13.66 3 12"/><path d="M3 5v14c0 1.66 4.03 3 9 3s9-1.34 9-3V5"/></svg></button><button class="btn btn-ghost btn-sm" onclick="openEdit(${c.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button><button class="btn btn-red btn-sm" onclick="delConfig(${c.id})"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg></button></div></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('configTable').innerHTML=rows||'</table><td colspan="7" style="text-align:center;padding:30px">کانفیگی پیدا نشد</td></tr>';
+}
+
+function copyToClip(text){navigator.clipboard.writeText(text).then(()=>showToast('لینک کپی شد ✓','success'));}
+function genUUID(){document.getElementById('cUUID').value=genUUIDStr();}
+
+function createConfig(){
+  const name=document.getElementById('cName').value.trim();
+  if(!name){showToast('نام کانفیگ را وارد کنید','error');return;}
+  const customLink=document.getElementById('cLink').value.trim();
+  const expiry=document.getElementById('cExpiry').value;
+  if(!expiry){showToast('تاریخ انقضا را وارد کنید','error');return;}
+  let uuid=document.getElementById('cUUID').value.trim();
+  if(!uuid && !customLink){showToast('UUID را وارد کنید یا لینک دستی بدهید','error');return;}
+  const host=document.getElementById('cHost').value.trim();
+  if(!host && !customLink){showToast('آدرس سرور را وارد کنید','error');return;}
+  const port=parseInt(document.getElementById('cPort').value);
+  if((!port || isNaN(port)) && !customLink){showToast('پورت را وارد کنید','error');return;}
+  const volAmt=parseFloat(document.getElementById('cVol').value)||0;
+  const volUnit=document.getElementById('cVolUnit').value;
+  const volGB=volUnit==='MB'?volAmt/1024:volAmt;
+  permanentConfigs.push({id:genId(),name,proto:document.getElementById('cProto').value,host:host||'',port:port||0,vol:Math.round(volGB*100)/100,volUnit:'GB',used:0,expiry,uuid,remark:document.getElementById('cRemark').value.trim(),customLink});
+  savePermanent();
+  document.getElementById('cName').value='';
+  document.getElementById('cRemark').value='';
+  document.getElementById('cLink').value='';
+  document.getElementById('cHost').value='';
+  document.getElementById('cPort').value='';
+  document.getElementById('cUUID').value='';
+  showToast('کانفیگ ساخته شد ✓','success');
+  goto('configs');
+}
+
+function generateCrackConfigs(){
+  const count=parseInt(document.getElementById('crackCount').value)||50;
+  const proto=document.getElementById('crackProto').value;
+  const host=document.getElementById('crackHost').value.trim();
+  if(!host){showToast('آدرس سرور را وارد کنید','error');return;}
+  const port=parseInt(document.getElementById('crackPort').value);
+  if(!port || isNaN(port)){showToast('پورت را وارد کنید','error');return;}
+  const volAmt=parseFloat(document.getElementById('crackVol').value)||50;
+  const volUnit=document.getElementById('crackVolUnit').value;
+  const volGB=volUnit==='MB'?volAmt/1024:volAmt;
+  let expiry=document.getElementById('crackExpiry').value;
+  if(!expiry){const d=new Date();d.setDate(d.getDate()+1);expiry=d.toISOString().split('T')[0];}
+  const prefix=document.getElementById('crackPrefix').value.trim()||'user_';
+  
+  const newConfigs=[];
+  for(let i=1;i<=count;i++){
+    const volDisplay = volUnit==='MB' ? volAmt+'MB' : volAmt+'GB';
+    newConfigs.push({
+      id:genId(),
+      name:`${prefix}${i}_${volDisplay}`,
+      proto:proto,
+      host:host,
+      port:port,
+      vol:Math.round(volGB*100)/100,
+      volUnit:'GB',
+      used:0,
+      expiry:expiry,
+      uuid:genUUIDStr(),
+      remark:`crack - ${host}:${port}`,
+      customLink:'',
+      isCrack:true,
+      createdAt:Date.now()
+    });
+  }
+  
+  crackConfigs = newConfigs;
+  resetCrackTimer();
+  
+  document.getElementById('copyAllBtn').style.display = 'inline-flex';
+  
+  const resultDiv=document.getElementById('crackResult');
+  resultDiv.style.display='block';
+  resultDiv.innerHTML=`✅ ${count} کانفیگ کرک ساخته شد!<br>
+  📋 هر کانفیگ یکبار مصرف است و تا 30 دقیقه معتبر می‌باشد.<br>
+  🔗 برای کپی همه لینک‌ها با یک کلیک، از دکمه "کپی همه لینک‌ها" استفاده کنید.`;
+  
+  showToast(`${count} کانفیگ کرک ساخته شد (معتبر 30 دقیقه) ✓`,'success');
+  setTimeout(()=>{resultDiv.style.display='none';},5000);
+}
+
+function copyAllCrackLinks(){
+  if(crackConfigs.length === 0){
+    showToast('هیچ کانفیگ کرکی وجود ندارد','error');
+    return;
+  }
+  const allLinks = crackConfigs.map(c => getConfigLink(c)).join('\n');
+  navigator.clipboard.writeText(allLinks).then(()=>{
+    showToast(`${crackConfigs.length} لینک با موفقیت کپی شد ✓`,'success');
+  }).catch(()=>{
+    showToast('خطا در کپی لینک‌ها','error');
+  });
+}
+
+function copyAllCrackLinksFromModal(){
+  copyAllCrackLinks();
+}
+
+function showCrackList(){
+  if(crackConfigs.length===0){
+    showToast('هیچ کانفیگ کرکی ساخته نشده یا منقضی شده است','error');
+    return;
+  }
+  const contentDiv=document.getElementById('crackListContent');
+  contentDiv.innerHTML=crackConfigs.map((c)=>{
+    const link=getConfigLink(c);
+    return`<div style="background:var(--bg3);border-radius:var(--radius);padding:12px;margin-bottom:10px;border-right:3px solid var(--purple)">
+      <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:8px">
+        <strong style="color:var(--purple)">📱 ${c.name}</strong>
+        <span class="badge badge-purple">${c.proto} | ${c.vol}GB</span>
+      </div>
+      <div style="font-family:monospace;font-size:11px;background:var(--bg4);padding:8px;border-radius:6px;word-break:break-all;cursor:pointer" onclick="copyToClip('${link.replace(/'/g,"\\'")}')">
+        ${link}
+      </div>
+      <div style="font-size:11px;color:var(--text3);margin-top:6px">⏰ انقضا: ${c.expiry}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('crackListOverlay').classList.add('open');
+}
+
+function delConfig(id){
+  if(!confirm('آیا مطمئن هستید؟'))return;
+  permanentConfigs=permanentConfigs.filter(c=>c.id!==id);
+  savePermanent();renderDash();renderAll();
+  showToast('کانفیگ حذف شد');
+}
+
+function openEdit(id){
+  const c=permanentConfigs.find(x=>x.id===id);
+  document.getElementById('editId').value=id;
+  document.getElementById('eName').value=c.name;
+  document.getElementById('eProto').value=c.proto;
+  document.getElementById('eHost').value=c.host||'';
+  document.getElementById('ePort').value=c.port||'';
+  document.getElementById('eVol').value=c.vol||0;
+  document.getElementById('eExpiry').value=c.expiry||'';
+  document.getElementById('eRemark').value=c.remark||'';
+  document.getElementById('eLink').value=c.customLink||'';
+  document.getElementById('editOverlay').classList.add('open');
+}
+
+function saveEdit(){
+  const id=parseInt(document.getElementById('editId').value);
+  const c=permanentConfigs.find(x=>x.id===id);
+  c.name=document.getElementById('eName').value;
+  c.proto=document.getElementById('eProto').value;
+  c.host=document.getElementById('eHost').value;
+  c.port=parseInt(document.getElementById('ePort').value);
+  c.vol=parseFloat(document.getElementById('eVol').value);
+  c.expiry=document.getElementById('eExpiry').value;
+  c.remark=document.getElementById('eRemark').value;
+  c.customLink=document.getElementById('eLink').value;
+  savePermanent();closeModal('editOverlay');renderAll();renderDash();
+  showToast('تغییرات ذخیره شد ✓','success');
+}
+
+function openVolModal(id){
+  document.getElementById('volTargetId').value=id;
+  document.getElementById('addVolAmt').value=10;
+  document.getElementById('volOverlay').classList.add('open');
+}
+
+function doAddVol(){
+  const id=parseInt(document.getElementById('volTargetId').value);
+  const amt=parseFloat(document.getElementById('addVolAmt').value)||0;
+  const unit=document.getElementById('addVolUnit').value;
+  const gb=unit==='MB'?amt/1024:amt;
+  const c=permanentConfigs.find(x=>x.id===id);
+  c.vol=(c.vol||0)+gb;
+  savePermanent();closeModal('volOverlay');renderAll();renderDash();
+  showToast(`${amt} ${unit} اضافه شد ✓`,'success');
+}
+
+function openQR(id){
+  const c=permanentConfigs.find(x=>x.id===id);
+  const link=getConfigLink(c);
+  document.getElementById('qrLinkText').textContent=link;
+  document.getElementById('qrCode').innerHTML='';
+  new QRCode(document.getElementById('qrCode'),{text:link,width:200,height:200,colorDark:"#000000",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.M});
+  document.getElementById('qrOverlay').classList.add('open');
+}
+
+function copyQrLink(){
+  navigator.clipboard.writeText(document.getElementById('qrLinkText').textContent);
+  showToast('لینک کپی شد ✓','success');
+}
+
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('open');}));
+
+function showToast(msg,type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='toast '+(type||'');
+  t.classList.add('show');
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+goto('dashboard');
+</script>
+</body>
+</html>
